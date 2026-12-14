@@ -21,3 +21,4 @@ def ask_agent_endpoint(request: AgentRequest) -> AgentResponse:
         question=request.question,
         answer=answer,
     )
+
