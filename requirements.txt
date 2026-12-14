@@ -1,3 +1,5 @@
 statsbombpy
 pandas
 python-dotenv
+langchain-core
+langchain-groq
