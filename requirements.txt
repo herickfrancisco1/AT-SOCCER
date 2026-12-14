@@ -3,3 +3,6 @@ pandas
 python-dotenv
 langchain-core
 langchain-groq
+fastapi
+uvicorn
+pydantic
