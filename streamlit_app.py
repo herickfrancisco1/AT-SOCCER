@@ -2,7 +2,7 @@
 
 import pandas as pd
 import streamlit as st
-
+from app.agent import ask_agent
 from app.data import get_raw_match_events
 from app.events import extract_main_events
 from app.narration import narrate_match
@@ -40,8 +40,8 @@ events = st.session_state["events"]
 current_match_id = st.session_state["match_id"]
 st.success(f"Partida {current_match_id} carregada com {len(events)} eventos.")
 
-tab_events, tab_summary, tab_player, tab_narration = st.tabs(
-    ["Eventos principais", "Resumo", "Perfil do jogador", "Narração"]
+tab_events, tab_summary, tab_player, tab_narration, tab_agent = st.tabs(
+    ["Eventos principais", "Resumo", "Perfil do jogador", "Narração", "Agente"]
 )
 
 with tab_events:
@@ -73,3 +73,12 @@ with tab_narration:
     if st.button("Gerar narração"):
         with st.spinner("Narrando a partida..."):
             st.write(narrate_match(current_match_id, style))
+
+with tab_agent:
+    question = st.text_input(
+        "Pergunte sobre a partida",
+        value="Quem deu mais passes na partida?",
+    )
+    if st.button("Perguntar ao agente"):
+        with st.spinner("O agente está consultando os dados..."):
+            st.write(ask_agent(current_match_id, question))

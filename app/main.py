@@ -1,7 +1,7 @@
 """API FastAPI do TP de Futebas (etapa 5)."""
 
 from fastapi import FastAPI, HTTPException
-
+from app.agent import ask_agent
 from app.narration import narrate_match
 from app.player import get_player_profile
 from app.schemas import (
