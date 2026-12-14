@@ -1,26 +1,38 @@
 # TP de Futebas
 
-Aplicação em Python para explorar partidas dos dados abertos da StatsBomb.
-Permite consultar eventos de uma partida, gerar resumos e narrações, analisar
-estatísticas de jogadores e fazer perguntas sobre os dados com um agente de IA.
+Aplicação para análise de partidas de futebol com dados da StatsBombPy,
+FastAPI, Streamlit, LangChain e modelos de linguagem do Groq.
+
+## Objetivo
+
+Consultar eventos de uma partida, gerar resumos e narrações com LLM, analisar e
+comparar perfis estatísticos de jogadores e fazer perguntas em linguagem
+natural a um agente ReAct equipado com ferramentas.
 
 ## Funcionalidades
 
-- Consulta e cache local dos eventos de uma partida StatsBomb.
-- Prévia dos eventos brutos pelo terminal.
-- Interface web em Streamlit com eventos, resumo, perfil de jogador, narração e
-  perguntas ao agente.
-- Resumos, narrações e respostas do agente gerados usando o Groq.
-- API FastAPI em desenvolvimento. A integração dos modelos de entrada e saída
-  está pendente; use a interface Streamlit enquanto a API não estiver pronta.
+- Busca de eventos de uma partida pelo ID na StatsBombPy.
+- Extração de gols, assistências, cartões e substituições.
+- Sumarização da partida com LLM do Groq.
+- Perfil estatístico de jogadores: minutos, passes, precisão, passes-chave,
+  assistências, finalizações, gols, xG, desarmes, interceptações, recuperações,
+  faltas e cartões.
+- Narração personalizada nos estilos formal, humorístico e técnico.
+- API FastAPI com validação Pydantic para resumo, perfil, narração e agente.
+- Interface Streamlit com eventos, resumo, perfil, narração, agente,
+  estatísticas e comparação de jogadores.
+- Filtros de eventos por time, período e tipo.
+- Gráficos de passes, finalizações e tipos de evento.
+- Agente ReAct com ferramentas para consultar eventos, perfis, comparação e
+  rankings.
 
 ## Requisitos
 
-- Python 3.9 ou superior
-- Acesso à internet para consultar os dados abertos da StatsBomb
-- Chave de API do Groq para gerar resumos, narrações e respostas do agente
+- Python 3.9 ou superior.
+- Acesso à internet para consultar os dados abertos da StatsBomb.
+- Chave de API do Groq para gerar resumos, narrações e respostas do agente.
 
-## Configuração
+## Instalação e configuração
 
 No PowerShell, na pasta do projeto:
 
@@ -31,62 +43,66 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Edite `.env` e defina `GROQ_API_KEY` com sua chave do Groq. `GROQ_MODEL` é
-opcional; se omitido, o projeto usa `openai/gpt-oss-120b`.
+Edite `.env` e preencha `GROQ_API_KEY` com sua chave do Groq. `GROQ_MODEL` é
+opcional; se omitido, o modelo padrão é `openai/gpt-oss-120b`. Mantenha `.env`
+local e não o envie ao GitHub.
 
-## Executar
+A busca de eventos e as funcionalidades estatísticas não dependem da chave do
+Groq; resumos, narrações e perguntas ao agente dependem.
 
-### Interface web
+## Como executar
+
+### Interface Streamlit
 
 ```powershell
-streamlit run streamlit_app.py
+python -m streamlit run streamlit_app.py
 ```
 
-Na barra lateral, informe o ID de uma partida e clique em **Carregar partida**.
-O ID de exemplo é `3869685` (Argentina x França, final da Copa do Mundo de
-2022). As abas permitem explorar os eventos principais, gerar um resumo,
-consultar o perfil de um jogador, gerar uma narração formal, humorística ou
-técnica e perguntar ao agente sobre a partida.
+Informe o ID da partida na barra lateral e clique em **Carregar partida**. O
+ID de exemplo é `3869685` (Argentina x França, final da Copa do Mundo de 2022).
+
+### API FastAPI
+
+```powershell
+python -m uvicorn app.main:app --reload
+```
+
+A documentação interativa fica em
+[`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs).
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/` | Verifica se a API está funcionando. |
+| `POST` | `/match_summary` | Gera o resumo da partida. |
+| `POST` | `/player_profile` | Retorna o perfil estatístico de um jogador. |
+| `POST` | `/narration` | Gera a narração no estilo escolhido. |
+| `POST` | `/ask_agent` | Responde a uma pergunta sobre a partida. |
 
 ### Terminal
 
-Para consultar a partida de exemplo:
+Consulta a partida de exemplo ou outra partida pelo ID:
 
 ```powershell
 python -m scripts.check_match
-```
-
-Para consultar outra partida disponível:
-
-```powershell
 python -m scripts.check_match 3869685
 ```
 
-O comando exibe os times, o total de eventos e até dez eventos brutos. Essa
-consulta usa os dados abertos da StatsBomb e não requer chave do Groq.
+O comando exibe os times, a quantidade de eventos e uma amostra de até dez
+eventos brutos.
 
-## Estrutura do projeto
+## Testes
 
-```text
-app/
-  agent.py          Agente e ferramentas para consultar dados da partida
-  data.py           Acesso aos eventos StatsBomb e cache
-  events.py         Extração e formatação dos eventos principais
-  llm.py            Cliente Groq e chamadas ao modelo
-  main.py           Rotas da API FastAPI (em desenvolvimento)
-  narration.py      Narração personalizada
-  player.py         Estatísticas e perfil de jogador
-  schemas.py        Modelos da API (integração pendente)
-  summary.py        Geração do resumo da partida
-scripts/
-  check_match.py    Consulta rápida pelo terminal
-docs/
-  ARCHITECTURE.md   Componentes e fluxo de dados
-streamlit_app.py    Interface web
-requirements.txt    Dependências de execução
-requirements-dev.txt Dependências de desenvolvimento
+Instale as dependências de desenvolvimento e execute os testes:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
 ```
 
-Os eventos consultados são mantidos em cache em memória para até 16 partidas
-por processo. Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para mais
-detalhes sobre os componentes e seus fluxos.
+Os testes usam dados e funções simulados; não consultam a StatsBomb nem a API
+do Groq.
+
+## Documentação
+
+- [Arquitetura do projeto](docs/ARCHITECTURE.md)
+- [Exemplos de uso e requisições da API](docs/EXAMPLES.md)
