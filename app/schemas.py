@@ -1,5 +1,7 @@
 """Modelos Pydantic de entrada e saída da API (etapa 5)."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -35,3 +37,14 @@ class PlayerProfileResponse(BaseModel):
     ball_recoveries: int
     fouls_committed: int
     cards: int
+
+
+class NarrationRequest(BaseModel):
+    match_id: int = Field(gt=0, description="ID da partida no StatsBomb")
+    style: Literal["formal", "humorístico", "técnico"] = "formal"
+
+
+class NarrationResponse(BaseModel):
+    match_id: int
+    style: str
+    narration: str

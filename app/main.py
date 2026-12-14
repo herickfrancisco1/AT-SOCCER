@@ -2,10 +2,13 @@
 
 from fastapi import FastAPI, HTTPException
 
+from app.narration import narrate_match
 from app.player import get_player_profile
 from app.schemas import (
     MatchSummaryRequest,
     MatchSummaryResponse,
+    NarrationRequest,
+    NarrationResponse,
     PlayerProfileRequest,
     PlayerProfileResponse,
 )
@@ -42,3 +45,34 @@ def player_profile(request: PlayerProfileRequest) -> PlayerProfileResponse:
     except ValueError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     return PlayerProfileResponse(**profile)
+
+
+@app.post("/narration", response_model=NarrationResponse)
+def narration(request: NarrationRequest) -> NarrationResponse:
+    """Gera a narração personalizada da partida."""
+    try:
+        text = narrate_match(request.match_id, request.style)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    except Exception as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+    return NarrationResponse(
+        match_id=request.match_id,
+        style=request.style,
+        narration=text,
+    )@app.post("/narration", response_model=NarrationResponse)
+def narration(request: NarrationRequest) -> NarrationResponse:
+    """Gera a narração personalizada da partida."""
+    try:
+        text = narrate_match(request.match_id, request.style)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    except Exception as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+    return NarrationResponse(
+        match_id=request.match_id,
+        style=request.style,
+        narration=text,
+    )
